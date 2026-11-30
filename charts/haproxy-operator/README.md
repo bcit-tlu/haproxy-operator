@@ -35,6 +35,12 @@ first takes the new chart. Expect a brief pause in operator pushes for the
 release being migrated; this procedure does not restart the gateway.
 New installs do not need this procedure.
 
+Rolling the chart pin back to a version with the old selector also
+requires deleting and recreating one Deployment at a time. Follow the
+same procedure with Flux pointed at the rollback pin. Before moving to
+the next Deployment, verify that the name-only selector and Ready pods
+match the rollback chart.
+
 ## Dataplane mTLS: two trust decisions, not one
 
 The operator↔gateway connection is mutual TLS with **independent** sides:
