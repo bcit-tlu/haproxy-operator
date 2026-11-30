@@ -22,6 +22,8 @@ can be coordinated. In each cluster, migrate **one Deployment at a time**:
    `kubectl -n <namespace> delete deployment <deployment> --cascade=foreground`.
 3. Let Flux recreate it from the new chart, or trigger it with
    `flux reconcile helmrelease <release> -n <helmrelease-namespace>`.
+   If upgrade retries are exhausted, reset the failure counters with
+   `flux reconcile helmrelease <release> -n <helmrelease-namespace> --reset`.
 4. Check `kubectl -n <namespace> rollout status deployment/<deployment>`,
    then verify the Deployment selector and Ready pods both have
    `app.kubernetes.io/instance` set to the Helm release name. Only then
