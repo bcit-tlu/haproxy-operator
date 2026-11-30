@@ -4,6 +4,35 @@ Deploys the HAProxy Dataplane config operator: watches a Secret carrying
 `haproxy.cfg`, validates it against the gateway's Dataplane API over mTLS,
 and applies it.
 
+## One-time upgrade: release-scoped Deployment selectors
+
+The Deployment selector now includes `app.kubernetes.io/instance` so
+operators from different Helm releases in the same namespace select
+different pods ([bcit-tlu/infra-inventory#9](https://github.com/bcit-tlu/infra-inventory/issues/9)).
+Kubernetes does not let Helm change an existing Deployment selector in
+place. Flux's Helm force upgrade alone does not delete and recreate it.
+
+For existing Flux-managed releases, stage the new chart so the upgrades
+can be coordinated. In each cluster, migrate **one Deployment at a time**:
+
+1. Confirm the target cluster, Deployment and HelmRelease, and that Flux
+   will reconcile this release to the new chart.
+2. Delete only that Deployment (not the HelmRelease), waiting for its
+   old ReplicaSets and pods to be removed:
+   `kubectl -n <namespace> delete deployment <deployment> --cascade=foreground`.
+3. Let Flux recreate it from the new chart, or trigger it with
+   `flux reconcile helmrelease <release> -n <helmrelease-namespace>`.
+4. Check `kubectl -n <namespace> rollout status deployment/<deployment>`,
+   then verify the Deployment selector and Ready pods both have
+   `app.kubernetes.io/instance` set to the Helm release name. Only then
+   move to the next Deployment.
+
+On tlu-c02 this applies to both `haproxy-tlu` and `haproxy-tlu-gate-02`.
+The tlu-c01 `haproxy-research` Deployment also needs recreation when it
+first takes the new chart. Expect a brief pause in operator pushes for the
+release being migrated; this procedure does not restart the gateway.
+New installs do not need this procedure.
+
 ## Dataplane mTLS: two trust decisions, not one
 
 The operator↔gateway connection is mutual TLS with **independent** sides:

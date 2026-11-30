@@ -36,6 +36,7 @@ Selector labels.
 */}}
 {{- define "haproxy-operator.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "haproxy-operator.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name | quote }}
 {{- end }}
 
 {{/*
