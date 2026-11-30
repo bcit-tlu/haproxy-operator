@@ -181,6 +181,6 @@ spec:
               podAffinityTerm:
                 labelSelector:
                   matchLabels:
-                    {{- include "haproxy-operator.selectorLabels" . | nindent 20 }}
+                    app.kubernetes.io/name: {{ include "haproxy-operator.name" . }}
                 topologyKey: {{ .Values.zoneAntiAffinity.topologyKey }}
       {{- end }}
