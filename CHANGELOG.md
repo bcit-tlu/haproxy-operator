@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/bcit-tlu/haproxy-operator/compare/v0.8.0...v0.8.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **chart:** scope operator selectors to the Helm release ([#65](https://github.com/bcit-tlu/haproxy-operator/issues/65)) ([c1f8064](https://github.com/bcit-tlu/haproxy-operator/commit/c1f8064629d6954eafd91651186cac2cfc7de44a))
+
 ## [0.8.0](https://github.com/bcit-tlu/haproxy-operator/compare/v0.7.0...v0.8.0) (2026-10-05)
 
 
